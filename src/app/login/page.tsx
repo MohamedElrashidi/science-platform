@@ -63,6 +63,7 @@ function LoginForm() {
           <p className="err" role="alert">{err}</p>
           {mode === "parent" && <p className="muted" style={{ marginTop: 0 }}><a href="/register">{t("ولي أمر جديد؟ سجّل حسابك")}</a></p>}
           <button disabled={busy} style={{ width: "100%" }}>{busy ? t("جارٍ الدخول…") : t("دخول")}</button>
+          <p style={{ margin: "18px 0 0", textAlign: "center" }}><a href="/admin-entry" className="muted" style={{ fontSize: ".78rem" }}>{t("دخول إداري")}</a></p>
         </form>
       </div>
     </div>
