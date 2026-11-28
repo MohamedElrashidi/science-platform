@@ -46,7 +46,24 @@ export default function DuelRunner({ id }: { id: number }) {
   if (err && !s) return <div className="center"><div className="card"><p className="err">{err}</p><a href="/duels">رجوع</a></div></div>;
   if (!s) return <div className="center"><div className="muted">جارٍ التحميل…</div></div>;
 
-  const head = <h1>⚔️ منافسة: {s.lesson}</h1>;
+  const head = <h1>⚔️ {s.group ? "منافسة فرق" : "منافسة"}: {s.lesson}</h1>;
+  const grp = s.group;
+  const teamBox = grp && (
+    <div style={{ textAlign: "start", marginTop: 10 }}>
+      {(["a", "b"] as const).map((t) => (
+        <div key={t} style={{ margin: "6px 0" }}><b>{t === "a" ? "الفريق أ" : "الفريق ب"}{grp.my_team === t ? " (فريقك)" : ""}</b>
+          {grp.members.filter((m: any) => m.team === t).map((m: any) => <div key={m.id} className="muted">رقم {m.slot}: {m.name}{m.id === undefined ? "" : m.accepted ? " ✅" : " ⏳"}</div>)}</div>))}
+    </div>);
+  if (s.status === "pending" && grp) return (
+    <div className="center"><div className="card" style={{ maxWidth: 480, textAlign: "center" }}>{head}
+      <p>منافسة فرق {grp.team_size} ضد {grp.team_size} — أنت اللاعب <b>رقم {grp.my_slot}</b> في {grp.my_team === "a" ? "الفريق أ" : "الفريق ب"}.</p>
+      {teamBox}
+      <p className="muted">تبدأ المنافسة تلقائيًا بعد أن يقبل كل اللاعبين. ابقَ في هذه الصفحة.</p>
+      {!grp.members.find((m: any) => m.slot === grp.my_slot && m.team === grp.my_team)?.accepted
+        ? <div className="row" style={{ justifyContent: "center" }}><button onClick={() => api(`/api/duels/groups/${grp.id}`, "POST", { action: "accept" }).then(poll)}>قبول</button>
+          <button className="ghost" onClick={() => api(`/api/duels/groups/${grp.id}`, "POST", { action: "decline" }).then(() => window.location.assign("/dashboard"))}>رفض</button></div>
+        : s.mine && grp.my_team === "a" && grp.my_slot === 1 ? <button className="ghost" onClick={() => api(`/api/duels/groups/${grp.id}`, "POST", { action: "cancel" }).then(() => window.location.assign("/duels"))}>إلغاء المنافسة</button> : null}
+    </div></div>);
   if (s.status === "pending") return (
     <div className="center"><div className="card" style={{ maxWidth: 460, textAlign: "center" }}>{head}
       {s.mine ? <><p>في انتظار قبول <b>{s.other}</b>… ابقَ في هذه الصفحة.</p>
@@ -63,6 +80,12 @@ export default function DuelRunner({ id }: { id: number }) {
       <div className="card" style={{ marginTop: 24, textAlign: "center" }}>{head}
         <h2>{s.won === true ? "🏆 فزت!" : s.won === false ? `فاز ${s.other}` : "تعادل 🤝"}</h2>
         <p style={{ fontSize: "1.2rem" }}>درجتك <b>{s.my_score}</b> — درجة {s.other} <b>{s.other_score}</b> (من {s.total})</p>
+        {grp && <div className="card" style={{ background: "var(--bg)", margin: "10px 0" }}>
+          {grp.status === "finished"
+            ? <><h2>{grp.winner === null ? "تعادل الفريقين 🤝" : grp.winner === grp.my_team ? "🏆 فاز فريقك!" : "فاز الفريق المنافس"}</h2>
+              <p>الفريق أ: <b>{grp.a_score}</b> — الفريق ب: <b>{grp.b_score}</b> (من {grp.total})</p></>
+            : <p className="muted">انتهت مباراة الرقم {grp.my_slot}. بقية اللاعبين ما زالوا يلعبون ({grp.pairs_done} من {grp.team_size} مباريات انتهت)… ستظهر نتيجة الفريق هنا تلقائيًا.</p>}
+          {teamBox}</div>}
         {s.my_done === false && s.other_done && <p className="muted">أنهى {s.other} المنافسة قبل أن تسلّم.</p>}
         <a className="btn" style={{ textDecoration: "none", display: "inline-block" }} href="/duels">تحدٍّ جديد</a>{" "}<a className="ghost btn" style={{ textDecoration: "none", display: "inline-block" }} href="/dashboard">الرئيسية</a>
       </div>
@@ -80,7 +103,7 @@ export default function DuelRunner({ id }: { id: number }) {
   const start = new Date(s.start_at).getTime();
   if (now < start || !qs) return (
     <div className="center"><div className="card" style={{ textAlign: "center", minWidth: 280 }}>{head}
-      <p>أنت ضد <b>{s.other}</b></p>
+      <p>أنت ضد <b>{s.other}</b>{grp && <> — اللاعب رقم <b>{grp.my_slot}</b> في {grp.my_team === "a" ? "الفريق أ" : "الفريق ب"}</>}</p>
       <div style={{ fontSize: "4rem", fontWeight: 800 }}>{Math.max(0, Math.ceil((start - now) / 1000)) || "ابدأ!"}</div>
       <p className="muted">تفتح الأسئلة لكما في نفس اللحظة</p></div></div>);
 
@@ -90,7 +113,7 @@ export default function DuelRunner({ id }: { id: number }) {
   return (
     <div className="ex">
       <header className="ex-top">
-        <div className="ex-title"><span className="badge a">⚔️ ضد {s.other}</span><strong>{s.lesson}</strong></div>
+        <div className="ex-title"><span className="badge a">⚔️ {grp ? `رقم ${grp.my_slot} · ` : ""}ضد {s.other}</span><strong>{s.lesson}</strong></div>
         <div className="ex-meta"><span className={"ex-timer" + (left <= 30 ? " low" : "")}>{clock(left)}</span></div>
       </header>
       <div className="ex-bar"><i style={{ width: `${((i + 1) / qs.length) * 100}%` }} /></div>

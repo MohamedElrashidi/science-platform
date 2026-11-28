@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/guard";
-import { loadDuel, names, duelQuestions, duelReview, saveAnswers, myAnswers, START_DELAY_MS } from "@/lib/duels";
+import { groupInfo, TEAM_AR } from "@/lib/groups";
+import { settle, loadDuel, names, duelQuestions, duelReview, saveAnswers, myAnswers, START_DELAY_MS } from "@/lib/duels";
 
 // حالة المنافسة (تُستطلع كل ثانيتين). الأسئلة لا تُرسل قبل لحظة البدء.
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -15,6 +16,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const out: any = { id: d.id, status: d.status, lesson: d.lesson_title, minutes: d.minutes, n: d.n_questions, server_now: now, start_at: d.start_at, end_at: d.end_at,
     mine, me: nm.get(g.me.id), other: nm.get(mine ? d.opponent_id : d.challenger_id) ?? "زميل", my_done: !!(mine ? d.c_done_at : d.o_done_at), other_done: !!(mine ? d.o_done_at : d.c_done_at) };
   if (d.status === "active" && started && new URL(req.url).searchParams.get("lite") !== "1") { out.questions = await duelQuestions(d); out.answers = await myAnswers(d, g.me.id); }
+  if (d.group_id) {   // أنهِ مباريات الأرقام الأخرى إن انتهى وقتها (لاعبون غابوا)
+    const { data: sib } = await createAdminClient().from("duels").select("*").eq("group_id", d.group_id).eq("status", "active");
+    for (const x of sib || []) await settle(x);
+  }
+  if (d.group_id) { out.group = await groupInfo(d.group_id, g.me.id); out.slot = d.slot; out.team_names = TEAM_AR; }
   if (d.status === "finished") {
     out.my_score = mine ? d.c_score : d.o_score; out.other_score = mine ? d.o_score : d.c_score; out.total = d.total;
     out.won = d.winner_id === null ? null : d.winner_id === g.me.id; out.review = await duelReview(d, g.me.id);
@@ -29,6 +35,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const d = await loadDuel(Number((await params).id), g.me.id);
   if (!d) return NextResponse.json({ error: "غير موجودة" }, { status: 404 });
   const b = await req.json().catch(() => ({})), db = createAdminClient();
+  if (d.group_id) return NextResponse.json({ error: "هذه منافسة فرق" }, { status: 400 });
   if (d.status !== "pending") return NextResponse.json({ error: "لم يعد هذا التحدي متاحًا" }, { status: 409 });
   if (b.action === "accept" && d.opponent_id === g.me.id) {
     const { data: act } = await db.from("duels").select("id").eq("status", "active").or(`challenger_id.eq.${g.me.id},opponent_id.eq.${g.me.id}`).limit(1);

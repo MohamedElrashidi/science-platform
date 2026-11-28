@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { gradeAnswer, studentView, describeAnswer, describeKey } from "@/lib/grading";
 import { signMedia } from "@/lib/attempts";
+import { maybeFinishGroup, cancelGroup } from "@/lib/groups";
 
 const db = () => createAdminClient();
 export const DUEL_TYPES = ["mcq", "tf", "fill", "short", "matching", "dragdrop", "ordering"];
@@ -25,7 +26,7 @@ export async function loadDuel(id: number, meId: string) {
 export async function settle(d: any) {
   const now = Date.now();
   if (d.status === "pending" && now - new Date(d.created_at).getTime() > PENDING_TTL_MS) {
-    await db().from("duels").update({ status: "cancelled" }).eq("id", d.id).eq("status", "pending");
+    if (d.group_id) await cancelGroup(d.group_id); else await db().from("duels").update({ status: "cancelled" }).eq("id", d.id).eq("status", "pending");
     return { ...d, status: "cancelled" };
   }
   if (d.status === "active" && d.end_at && now > new Date(d.end_at).getTime() + GRACE_MS) return finishDuel(d);
@@ -54,6 +55,7 @@ export async function finishDuel(d: any) {
   const winner = c.score === o.score ? null : c.score > o.score ? d.challenger_id : d.opponent_id;
   const patch = { status: "finished", finished_at: new Date().toISOString(), c_score: c.score, o_score: o.score, total, winner_id: winner };
   const { data: upd } = await db().from("duels").update(patch).eq("id", d.id).eq("status", "active").select("*").maybeSingle();
+  if (d.group_id) await maybeFinishGroup(d.group_id);
   return upd || { ...d, ...(d.status === "finished" ? {} : patch) };
 }
 
