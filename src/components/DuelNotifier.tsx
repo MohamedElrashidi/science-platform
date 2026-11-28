@@ -33,7 +33,7 @@ export default function DuelNotifier() {
         <div key={(d.group ? "g" : "d") + d.id} className="card" style={{ borderColor: "#F4B66A", boxShadow: "0 8px 28px rgba(0,0,0,.22)" }}>
           <b>{d.group ? `⚔️ ${d.other} يدعوك لمنافسة فرق (${d.k} ضد ${d.k})` : `⚔️ ${d.other} يتحداك!`}</b>
           {d.group && <div style={{ fontWeight: 700 }}>أنت اللاعب رقم {d.slot} في {d.team === "a" ? "الفريق أ" : "الفريق ب"}</div>}
-          <div className="muted">الدرس: {d.lesson} · {d.n} أسئلة موزعة على الفريق · {d.minutes} دقيقة</div>
+          <div className="muted">الدرس: {d.lesson} · {d.n} أسئلة{d.group ? " موزعة على الفريق" : ""} · {d.minutes} دقيقة</div>
           <div className="row" style={{ marginTop: 8 }}>
             <button onClick={() => act(d, "accept")}>قبول التحدي</button>
             <button className="ghost" onClick={() => act(d, "decline")}>رفض</button>
