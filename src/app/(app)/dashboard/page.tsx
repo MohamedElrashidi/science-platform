@@ -8,6 +8,7 @@ import { tr } from "@/lib/i18n";
 import { isReleased } from "@/lib/release";
 import ProgressChart from "@/components/ProgressChart";
 import ParentHome from "./ParentHome";
+import VisitorHome from "./VisitorHome";
 import { WeeklyBars, ExamBars, Empty } from "@/components/Charts";
 
 const DAY = 86400000;
@@ -30,6 +31,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const me = await currentProfile();
   if (!me) return null;   // الـ layout يعالج الحالتين (غير مسجل / بلا ملف)
   const { lang } = await getPrefs();
+  if (me.role === "visitor") return <VisitorHome name={me.full_name} />;
   if (me.role === "parent") return <ParentHome me={me} child={(await searchParams).child} />;
   return me.role === "student" ? <StudentHome name={me.full_name} id={me.id} lang={lang} /> : <TeacherHome name={me.full_name} lang={lang} />;
 }

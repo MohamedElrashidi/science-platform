@@ -8,7 +8,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const me = await currentProfile();
   if (!me) return new Response("يجب تسجيل الدخول", { status: 401 });
   const id = Number((await params).id);
-  const { data: r } = await (await createClient()).from("resources").select("storage_path, filename").eq("id", id).maybeSingle();
+  const visitor = me.role === "visitor";
+  let q = (visitor ? createAdminClient() : await createClient()).from("resources").select("storage_path, filename").eq("id", id);
+  if (visitor) q = q.eq("status", "published");
+  const { data: r } = await q.maybeSingle();
   if (!r?.storage_path) return new Response("غير موجود", { status: 404 });
   if (new URL(req.url).searchParams.get("mode") === "url") {
     const { data: u } = await createAdminClient().storage.from("content").createSignedUrl(r.storage_path, 7200);

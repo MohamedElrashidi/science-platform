@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type Role = "admin" | "teacher" | "student" | "parent";
+export type Role = "admin" | "teacher" | "student" | "parent" | "visitor";
 export const isStaff = (r: Role) => r === "admin" || r === "teacher";
 export type Profile = { id: string; role: Role; full_name: string; username: string; class_id: number | null; phone?: string | null };
 

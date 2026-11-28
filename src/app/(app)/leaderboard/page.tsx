@@ -7,7 +7,7 @@ import Link from "next/link";
 export default async function Leaderboard({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   const me = await currentProfile();
   if (!me) redirect("/login");
-  if (me.role === "parent") redirect("/dashboard");
+  if (me.role === "parent" || me.role === "visitor") redirect("/dashboard");
   const sb = await createClient();
   const { data: classes } = await sb.from("classes").select("id, name").order("name");
   const q = Number((await searchParams).c);

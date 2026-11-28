@@ -6,7 +6,7 @@ import { tr, type LangCode } from "@/lib/i18n";
 
 function LoginForm() {
   const params = useSearchParams();
-  const [mode, setMode] = useState<"student" | "parent" | "teacher">("student");
+  const [mode, setMode] = useState<"student" | "parent" | "visitor" | "teacher">("student");
   const [a, setA] = useState("");
   const [b, setB] = useState("");
   const [err, setErr] = useState("");
@@ -20,8 +20,8 @@ function LoginForm() {
     e.preventDefault();
     setErr(""); setBusy(true);
     try {
-      const url = mode !== "teacher" ? "/api/auth/student-login" : "/api/auth/login";
-      const body = mode !== "teacher" ? { username: a, code: b } : { email: a, password: b };
+      const url = mode === "visitor" ? "/api/auth/visitor-login" : mode !== "teacher" ? "/api/auth/student-login" : "/api/auth/login";
+      const body = mode === "visitor" ? { code: b } : mode !== "teacher" ? { username: a, code: b } : { email: a, password: b };
       const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!r.ok) { setErr((await r.json().catch(() => ({}))).error || "تعذر الدخول"); setBusy(false); return; }
       // اطلب من المتصفح حفظ بيانات الدخول (Chrome/Edge)
@@ -50,12 +50,13 @@ function LoginForm() {
           <div className="tabs" role="tablist">
             <button type="button" className={mode === "student" ? "on" : ""} onClick={() => { setMode("student"); setA(""); setB(""); setErr(""); }}>{t("طالب")}</button>
             <button type="button" className={mode === "parent" ? "on" : ""} onClick={() => { setMode("parent"); setA(""); setB(""); setErr(""); }}>{t("ولي أمر")}</button>
+            <button type="button" className={mode === "visitor" ? "on" : ""} onClick={() => { setMode("visitor"); setA(""); setB(""); setErr(""); }}>{t("زائر")}</button>
             <button type="button" className={mode === "teacher" ? "on" : ""} onClick={() => { setMode("teacher"); setA(""); setB(""); setErr(""); }}>{t("معلم / مدير")}</button>
           </div>
-          <label htmlFor="a">{mode !== "teacher" ? t("اسم المستخدم") : t("البريد الإلكتروني")}</label>
-          <input id="a" name="username" value={a} onChange={(e) => setA(e.target.value)} dir="ltr" required
+          {mode !== "visitor" && <><label htmlFor="a">{mode !== "teacher" ? t("اسم المستخدم") : t("البريد الإلكتروني")}</label>
+          <input id="a" name="username" value={a} onChange={(e) => setA(e.target.value)} dir="ltr" required={mode !== "visitor"}
                  autoCapitalize="none" autoCorrect="off" autoComplete="username"
-                 inputMode={mode === "teacher" ? "email" : "text"} />
+                 inputMode={mode === "teacher" ? "email" : "text"} /></>}
           <label htmlFor="b">{mode !== "teacher" ? t("كود الدخول") : t("كلمة المرور")}</label>
           <input id="b" name="password" type={show ? "text" : "password"} value={b}
                  onChange={(e) => setB(e.target.value)} dir="ltr" required
