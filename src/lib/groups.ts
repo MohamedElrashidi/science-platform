@@ -41,6 +41,7 @@ export async function groupInfo(gid: number, meId: string) {
   const nm = new Map<string, string>((ps || []).map((p: any) => [p.id, p.full_name]));
   const { data: ds } = await db().from("duels").select("slot, status").eq("group_id", gid);
   const mine = (ms || []).find((m: any) => m.student_id === meId);
+  if (!mine) return null;
   return {
     id: g.id, status: g.status, team_size: g.team_size, my_team: mine.team, my_slot: mine.slot, challenger: nm.get(g.challenger_id) ?? "زميل",
     members: (ms || []).map((m: any) => ({ id: m.student_id, name: nm.get(m.student_id) ?? "زميل", team: m.team, slot: m.slot, accepted: m.accepted })),
