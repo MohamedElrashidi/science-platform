@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { api } from "@/lib/client";
 import { convertExam, normalizeExam } from "@/lib/qtypes";
+import { readDocx } from "@/lib/docx";
+import { wordToExam } from "@/lib/docxQuestions";
 
 type Item = { file: string; json: any; title: string; count: number; errors: string[] };
 type Res = { title: string; ok: boolean; skipped?: boolean; questions?: number; errors?: string[] };
@@ -36,6 +38,23 @@ export default function ImportPage() {
       } catch { out.push({ file: f.name, json: null, title: "—", count: 0, errors: ["الملف ليس JSON صالحاً"] }); }
     }
     setItems(out);
+  }
+
+  const [wf, setWf] = useState({ subject: "", lesson: "", grade: "" });
+  const [warn, setWarn] = useState<string[]>([]);
+  async function onWord(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = ""; setRes([]); setMsg(""); setWarn([]);
+    const out: Item[] = [], newImgs: File[] = [], w: string[] = [];
+    for (const f of files) {
+      try {
+        const r = wordToExam(await readDocx(await f.arrayBuffer()), f.name, wf);
+        r.images.forEach((im) => newImgs.push(new File([im.bytes as any], im.file, { type: im.type })));
+        r.warnings.forEach((x) => w.push(`${f.name}: ${x}`));
+        out.push({ file: f.name, json: r.exam, title: r.exam.title, count: r.exam.questions.length, errors: r.errors });
+      } catch (x: any) { out.push({ file: f.name, json: null, title: "—", count: 0, errors: [x.message || "تعذرت قراءة الملف"] }); }
+    }
+    setItems(out); setImgs((old) => [...old, ...newImgs]); setWarn(w);
   }
 
   const valid = items.filter((i) => !i.errors.length);
@@ -76,6 +95,21 @@ export default function ImportPage() {
     <div className="card">
       <h1>استيراد الامتحانات</h1>
       <p className="muted">ارفع ملف JSON واحداً أو أكثر. تدخل الأسئلة بحالة «بانتظار الاعتماد» والامتحان كمسودة، ولا يُنشر شيء تلقائياً.</p>
+      <div className="card" style={{ background: "var(--bg)", marginBottom: 12 }}>
+        <h2 style={{ marginTop: 0 }}>📄 من ملف Word</h2>
+        <p className="muted">ارفع ملف Word (.docx) فيه الأسئلة وتنسّقه المنصة تلقائيًا بما فيه الصور. اكتب كل سؤال هكذا:<br />
+          <b>1. نص السؤال</b> ← الخيارات <b>أ) … ب) … ج) …</b> ← <b>الإجابة: ب</b> ← (اختياري) <b>الشرح: …</b><br />
+          صح/خطأ: «الإجابة: صح». إكمال: ضع ______ في النص و«الإجابة: كلمة؛ كلمة». إجابة قصيرة: «الإجابة: أبوظبي | ابوظبي». بلا إجابة = مقالي.<br />
+          يمكنك كتابة «المادة: …» و«الدرس: …» و«الصف: …» في أسطر مستقلة؛ والصورة توضع في فقرة تحت نص السؤال.</p>
+        <div className="row">
+          <div><label>المادة (اختياري)</label><input value={wf.subject} onChange={(e) => setWf({ ...wf, subject: e.target.value })} /></div>
+          <div><label>الدرس (اختياري)</label><input value={wf.lesson} onChange={(e) => setWf({ ...wf, lesson: e.target.value })} /></div>
+          <div><label>الصف (اختياري)</label><input value={wf.grade} onChange={(e) => setWf({ ...wf, grade: e.target.value })} /></div>
+        </div>
+        <label>ملف Word</label>
+        <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple onChange={onWord} disabled={busy} />
+        {warn.length > 0 && <div className="muted" style={{ marginTop: 6 }}>{warn.slice(0, 8).map((x, i) => <div key={i}>⚠️ {x}</div>)}</div>}
+      </div>
       <label>ملفات الامتحانات (JSON)</label>
       <input type="file" accept=".json,application/json" multiple onChange={onFiles} disabled={busy} />
       <label>صور الأسئلة (اختياري — اختر الصور أو مجلد الصور كاملاً)</label>
