@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/guard";
+import { notify, examStudents } from "@/lib/notify";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -32,7 +33,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const id = Number((await ctx.params).id);
   const b = await req.json().catch(() => ({}));
   const supabase = await createClient();
-  const { data: exam } = await supabase.from("exams").select("id, status").eq("id", id).maybeSingle();
+  const { data: exam } = await supabase.from("exams").select("id, status, title").eq("id", id).maybeSingle();
   if (!exam) return NextResponse.json({ error: "الامتحان غير موجود" }, { status: 404 });
 
   const qIds = async () => ((await supabase.from("exam_questions").select("question_id").eq("exam_id", id)).data || []).map((r: any) => r.question_id);
@@ -48,6 +49,7 @@ export async function POST(req: Request, ctx: Ctx) {
     const { count } = await supabase.from("questions").select("id", { count: "exact", head: true }).in("id", ids).eq("status", "pending_review");
     if ((count ?? 0) > 0) return NextResponse.json({ error: `اعتمد الأسئلة أولاً (${count} بانتظار الاعتماد)` }, { status: 409 });
     await supabase.from("exams").update({ status: "published" }).eq("id", id);
+    if (exam.status !== "published") await notify(await examStudents(id), { kind: "exam", title: `امتحان جديد: ${exam.title}`, link: "/dashboard" });
     return NextResponse.json({ ok: true });
   }
   if (b.action === "unpublish") {
@@ -66,6 +68,10 @@ export async function POST(req: Request, ctx: Ctx) {
     const haveC = new Set((cur || []).map((c: any) => c.class_id)), haveS = new Set((cur || []).map((c: any) => c.student_id));
     const rows = [...cids.filter((c) => !haveC.has(c)).map((c) => ({ exam_id: id, class_id: c })), ...sids.filter((x) => !haveS.has(x)).map((x) => ({ exam_id: id, student_id: x }))];
     if (rows.length) await supabase.from("exam_assignments").insert(rows);
+    if (rows.length && exam.status === "published") {
+      const { data: bc } = cids.length ? await supabase.from("profiles").select("id").eq("role", "student").in("class_id", cids.filter((c) => !haveC.has(c))) : { data: [] as any[] };
+      await notify([...(bc || []).map((s: any) => s.id), ...sids.filter((x) => !haveS.has(x))], { kind: "exam", title: `امتحان جديد: ${exam.title}`, link: "/dashboard" });
+    }
     return NextResponse.json({ ok: true });
   }
   if (b.action === "set_release") {
@@ -77,8 +83,10 @@ export async function POST(req: Request, ctx: Ctx) {
     // اعتماد (أو سحب) الدرجات: كل المحاولات المنتهية، أو محاولة واحدة attempt_id
     let q = supabase.from("attempts").update({ released_at: b.action === "release" ? new Date().toISOString() : null }).eq("exam_id", id).neq("status", "in_progress");
     if (b.attempt_id) q = q.eq("id", Number(b.attempt_id));
-    const { error } = await q;
-    return error ? NextResponse.json({ error: "تعذر الحفظ. هل شغّلت ملف 0007 في Supabase؟" }, { status: 500 }) : NextResponse.json({ ok: true });
+    const { data: touched, error } = await q.select("student_id");
+    if (error) return NextResponse.json({ error: "تعذر الحفظ. هل شغّلت ملف 0007 في Supabase؟" }, { status: 500 });
+    if (b.action === "release") await notify(Array.from(new Set((touched || []).map((t: any) => t.student_id))) as string[], { kind: "grade", title: `ظهرت درجتك في: ${exam.title}`, link: "/dashboard" });
+    return NextResponse.json({ ok: true });
   }
   if (b.action === "unassign") {
     await supabase.from("exam_assignments").delete().eq("id", Number(b.assignment_id)).eq("exam_id", id);

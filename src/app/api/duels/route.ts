@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/guard";
 import { settle, names, eligible } from "@/lib/duels";
+import { notify } from "@/lib/notify";
 
 // قائمتي: تحديات واردة، صادرة، المنافسة الجارية، وآخر النتائج
 export async function GET() {
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
   const { data: l } = await d.from("lessons").select("title").eq("id", lessonId).maybeSingle();
   const { data: row, error } = await d.from("duels").insert({ challenger_id: g.me.id, opponent_id: opp, lesson_id: lessonId, lesson_title: l?.title ?? "", n_questions: pick.length, minutes, question_ids: pick }).select("id").single();
   if (error) return NextResponse.json({ error: "تعذر إنشاء التحدي. هل شغّلت ملف 0011 في Supabase؟" }, { status: 500 });
+  await notify([opp], { kind: "duel", title: `${g.me.full_name} يتحداك في درس ${l?.title ?? ""}`, body: `${pick.length} أسئلة · ${minutes} دقيقة`, link: "/duels" });
   return NextResponse.json({ id: row.id }, { status: 201 });
 }
 
@@ -84,5 +86,6 @@ async function createTeam(me: any, b: any) {
   const rows = teamA.map((id, i) => ({ challenger_id: id, opponent_id: B[i], lesson_id: lessonId, lesson_title: l?.title ?? "", n_questions: pick.filter((_: any, j: number) => j % k === i).length,
     minutes, question_ids: pick.filter((_: any, j: number) => j % k === i), group_id: grp.id, slot: i + 1 }));
   const { data: made } = await d.from("duels").insert(rows).select("id, slot");
+  await notify([...A, ...B], { kind: "duel", title: `${me.full_name} يدعوك لمنافسة فرق (${k} ضد ${k})`, body: `الدرس: ${l?.title ?? ""}`, link: "/duels" });
   return NextResponse.json({ id: (made || []).find((x: any) => x.slot === 1)?.id, group_id: grp.id }, { status: 201 });
 }

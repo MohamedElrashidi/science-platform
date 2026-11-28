@@ -14,6 +14,7 @@ const STAFF: NavItem[] = [
   { href: "/students", label: "الطلاب", icon: "users" },
   { href: "/parents", label: "أولياء الأمور", icon: "users" },
   { href: "/visitors", label: "الزوار", icon: "users" },
+  { href: "/messages", label: "رسائل الطلاب", icon: "users" },
   { href: "/exams", label: "الامتحانات", icon: "exam" },
   { href: "/import", label: "استيراد الامتحانات", icon: "upload" },
   { href: "/subjects", label: "المواد والدروس", icon: "book" },
@@ -55,5 +56,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     : [...STAFF, ...(me.role === "admin" ? ADMIN_EXTRA : []), SETTINGS];
   const { lang } = await getPrefs();
   const shown = items.map((n) => ({ ...n, label: tr(lang, n.label) }));
-  return <AppShell items={shown} name={me.full_name} userId={me.id} roleLabel={tr(lang, ROLE_AR[me.role])} lang={lang}>{me.role === "student" && <DuelNotifier />}{children}</AppShell>;
+  return <AppShell items={shown} name={me.full_name} userId={me.id} roleLabel={tr(lang, ROLE_AR[me.role])} lang={lang} icons={me.role === "student" ? "student" : me.role === "admin" || me.role === "teacher" ? "staff" : undefined}>{me.role === "student" && <DuelNotifier />}{children}</AppShell>;
 }

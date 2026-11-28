@@ -6,11 +6,12 @@ import Icon from "./Icon";
 import Avatar from "./Avatar";
 import { Logo } from "./AtomArt";
 import { tr, type LangCode } from "@/lib/i18n";
+import TopIcons from "./TopIcons";
 
 export type NavItem = { href: string; label: string; icon: string; soon?: boolean };
 
-export default function AppShell({ items, name, userId, roleLabel, lang = "ar", children }: {
-  items: NavItem[]; name: string; userId: string; roleLabel: string; lang?: LangCode; children: React.ReactNode;
+export default function AppShell({ items, name, userId, roleLabel, lang = "ar", icons, children }: {
+  items: NavItem[]; name: string; userId: string; roleLabel: string; lang?: LangCode; icons?: "student" | "staff"; children: React.ReactNode;
 }) {
   const t = (s: string) => tr(lang, s);
   const path = usePathname();
@@ -19,6 +20,7 @@ export default function AppShell({ items, name, userId, roleLabel, lang = "ar", 
 
   return (
     <div className="shell">
+      {icons && <TopIcons student={icons === "student"} />}
       <header className="mbar no-print">
         <button className="iconbtn" aria-label={t("القائمة")} onClick={() => setOpen(true)}><Icon name="menu" /></button>
         <Link href="/dashboard" className="home-link" aria-label={t("الرئيسية")}><strong>ELRASHIDI - PLATFORM</strong></Link>
