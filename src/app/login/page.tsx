@@ -2,7 +2,6 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AtomArt, { Logo } from "@/components/AtomArt";
-import BackButton from "@/components/BackButton";
 import { tr, type LangCode } from "@/lib/i18n";
 
 function LoginForm() {
@@ -46,7 +45,6 @@ function LoginForm() {
       </aside>
       <div className="login-form">
         <form className="card" style={{ width: "100%", maxWidth: 420 }} onSubmit={submit}>
-          <BackButton fallback="/" label={"→ " + t("رجوع")} />
           <h1>{t("تسجيل الدخول")}</h1>
           <p className="muted" style={{ marginTop: 0 }}>{t("منصة العلوم التعليمية")}</p>
           <div className="tabs" role="tablist">
