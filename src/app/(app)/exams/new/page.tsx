@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import SymbolBar from "@/components/SymbolBar";
+import ShapeMaker from "@/components/ShapeMaker";
 import { FONTS, styleCss } from "@/lib/qtypes";
 
 type Q = {
@@ -23,13 +24,17 @@ export default function NewExam() {
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [upFor, setUpFor] = useState(-1);
+  const [shapeFor, setShapeFor] = useState(-1);
   useEffect(() => { api<Cls[]>("/api/classes").then(setClasses).catch(() => {}); }, []);
   const up = (i: number, p: Partial<Q>) => setQs((a) => a.map((q, k) => (k === i ? { ...q, ...p } : q)));
   const move = (i: number, d: number) => setQs((a) => { const b = [...a], j = i + d; if (j < 0 || j >= b.length) return a; [b[i], b[j]] = [b[j], b[i]]; return b; });
 
   async function pickImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]; e.target.value = "";
-    const i = upFor; if (!file || i < 0) return;
+    await uploadImage(file, upFor);
+  }
+  async function uploadImage(file: File | undefined, i: number) {
+    if (!file || i < 0) return;
     const ext = EXT[file.type];
     if (!ext) { setMsg("الصورة يجب أن تكون PNG أو JPG أو WebP أو GIF"); return; }
     if (file.size > 4 * 1024 * 1024) { setMsg("الصورة أكبر من 4 ميغابايت"); return; }
@@ -83,6 +88,7 @@ export default function NewExam() {
     <>
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={pickImage} />
       <SymbolBar />
+      {shapeFor >= 0 && <ShapeMaker onClose={() => setShapeFor(-1)} onDone={(f) => { const i = shapeFor; setShapeFor(-1); uploadImage(f, i); }} />}
       <div className="card">
         <h1>امتحان جديد</h1>
         <p className="muted">اكتب الامتحان هنا. الأسئلة تُعتمد تلقائيًا لأنك كتبتها بنفسك، ويُحفظ الامتحان مسودة ثم تنشره وتسنده لصف من صفحة الامتحانات.</p>
@@ -143,7 +149,7 @@ export default function NewExam() {
 
           <div style={{ marginTop: 8 }}>
             {q.preview && <img src={q.preview} alt="" style={{ maxWidth: 260, maxHeight: 180, borderRadius: 10, display: "block", marginBottom: 6 }} />}
-            <button type="button" className="ghost" onClick={() => { setUpFor(i); fileRef.current?.click(); }}>{q.image ? "تغيير الصورة" : "+ رفع صورة للسؤال"}</button>
+            <button type="button" className="ghost" onClick={() => { setUpFor(i); fileRef.current?.click(); }}>{q.image ? "تغيير الصورة" : "+ رفع صورة للسؤال"}</button> <button type="button" className="ghost" onClick={() => setShapeFor(i)}>+ رسم شكل هندسي</button>
             {q.image && <> <button type="button" className="ghost" onClick={() => up(i, { image: "", preview: "" })}>إزالة الصورة</button></>}
           </div>
 
