@@ -1,7 +1,6 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import AtomArt from "@/components/AtomArt";
 import { tr, type LangCode } from "@/lib/i18n";
 
 function LoginForm() {
@@ -37,14 +36,12 @@ function LoginForm() {
 
   return (
     <div className="login">
-      <aside className="login-brand">
-        <AtomArt className="art" size={340} />
-        <img src="/logo.png" alt="ELRASHIDI" width={132} height={132} style={{ background: "#fff", borderRadius: 24, padding: 8, boxShadow: "0 8px 24px rgba(0,0,0,.18)" }} />
-        <h1>ELRASHIDI - PLATFORM</h1>
-        <p>{t("تجربة التعلّم الذكية: امتحانات وأنشطة ومتابعة لتقدّم كل طالب.")}</p>
+      <aside className="login-brand" style={{ alignItems: "center" }}>
+        <img src="/logo.png" alt="ELRASHIDI" style={{ width: "min(78%, 460px)", height: "auto", background: "#fff", borderRadius: 36, padding: 18, boxShadow: "0 16px 48px rgba(0,0,0,.28)" }} />
       </aside>
       <div className="login-form">
         <form className="card" style={{ width: "100%", maxWidth: 420 }} onSubmit={submit}>
+          <img className="login-mlogo" src="/logo.png" alt="ELRASHIDI" width={84} height={84} />
           <h1>{t("تسجيل الدخول")}</h1>
           <p className="muted" style={{ marginTop: 0 }}>{t("منصة العلوم التعليمية")}</p>
           <div className="tabs" role="tablist">
