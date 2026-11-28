@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
+import SymbolBar from "@/components/SymbolBar";
 import { FONTS, styleCss } from "@/lib/qtypes";
 
 type Q = {
@@ -81,6 +82,7 @@ export default function NewExam() {
   return (
     <>
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={pickImage} />
+      <SymbolBar />
       <div className="card">
         <h1>امتحان جديد</h1>
         <p className="muted">اكتب الامتحان هنا. الأسئلة تُعتمد تلقائيًا لأنك كتبتها بنفسك، ويُحفظ الامتحان مسودة ثم تنشره وتسنده لصف من صفحة الامتحانات.</p>
