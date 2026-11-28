@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import AtomArt, { Logo } from "@/components/AtomArt";
+import AtomArt from "@/components/AtomArt";
 import { tr, type LangCode } from "@/lib/i18n";
 
 function LoginForm() {
@@ -39,7 +39,7 @@ function LoginForm() {
     <div className="login">
       <aside className="login-brand">
         <AtomArt className="art" size={340} />
-        <Logo size={56} />
+        <img src="/logo.png" alt="ELRASHIDI" width={132} height={132} style={{ background: "#fff", borderRadius: 24, padding: 8, boxShadow: "0 8px 24px rgba(0,0,0,.18)" }} />
         <h1>ELRASHIDI - PLATFORM</h1>
         <p>{t("تجربة التعلّم الذكية: امتحانات وأنشطة ومتابعة لتقدّم كل طالب.")}</p>
       </aside>
