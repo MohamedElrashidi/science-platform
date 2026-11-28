@@ -36,9 +36,9 @@ function LoginForm() {
 
   return (
     <div className="login">
-      <aside className="login-brand" style={{ alignItems: "center" }}>
-        <img src="/logo.png" alt="ELRASHIDI" style={{ width: "min(78%, 460px)", height: "auto", background: "#fff", borderRadius: 36, padding: 18, boxShadow: "0 16px 48px rgba(0,0,0,.28)" }} />
-        <div dir="ltr" style={{ color: "#fff", fontSize: "1.05rem", fontWeight: 700, letterSpacing: ".28em", textAlign: "center", marginTop: 18, opacity: .92 }}>ELRASHIDI - PLATFORM</div>
+      <aside className="login-brand" style={{ alignItems: "center", background: "#fff" }}>
+        <img src="/logo.png" alt="ELRASHIDI" style={{ width: "min(92%, 600px)", height: "auto" }} />
+        <div dir="ltr" style={{ color: "#142B45", fontSize: "1.05rem", fontWeight: 700, letterSpacing: ".28em", textAlign: "center", marginTop: 6 }}>ELRASHIDI - PLATFORM</div>
       </aside>
       <div className="login-form">
         <form className="card" style={{ width: "100%", maxWidth: 420 }} onSubmit={submit}>
