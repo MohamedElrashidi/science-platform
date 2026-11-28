@@ -14,6 +14,7 @@ const STAFF: NavItem[] = [
   { href: "/students", label: "الطلاب", icon: "users" },
   { href: "/parents", label: "أولياء الأمور", icon: "users" },
   { href: "/visitors", label: "الزوار", icon: "users" },
+  { href: "/competitions", label: "المنافسات", icon: "award" },
   { href: "/messages", label: "رسائل الطلاب", icon: "users" },
   { href: "/exams", label: "الامتحانات", icon: "exam" },
   { href: "/import", label: "استيراد الامتحانات", icon: "upload" },

@@ -49,3 +49,26 @@ export async function groupInfo(gid: number, meId: string) {
     a_score: g.a_score, b_score: g.b_score, total: g.total, winner: g.winner_team,
   };
 }
+
+/** يعيد توزيع أسئلة الدرس على أرقام الفريق (بعد تعديل الدرس/العدد/اللاعبين). */
+export async function rebuildQuestions(gid: number, lessonId?: number, n?: number) {
+  const { eligible } = await import("@/lib/duels");
+  const { data: g } = await db().from("duel_groups").select("*").eq("id", gid).maybeSingle();
+  if (!g) return "غير موجودة";
+  const lid = lessonId ?? g.lesson_id, num = n ?? g.n_questions;
+  const { data: ms } = await db().from("duel_group_members").select("student_id").eq("group_id", gid).limit(1);
+  const { data: p } = ms && ms[0] ? await db().from("profiles").select("class_id").eq("id", ms[0].student_id).maybeSingle() : { data: null as any };
+  const pool = await eligible(p?.class_id ?? null, lid);
+  const k = g.team_size;
+  if (num < k) return "عدد الأسئلة يجب ألا يقل عن عدد لاعبي الفريق";
+  if (pool.length < Math.max(3, num)) return "أسئلة الدرس لا تكفي لهذا العدد";
+  const pick = pool.map((x: any) => x.id).sort(() => Math.random() - 0.5).slice(0, num);
+  const { data: l } = await db().from("lessons").select("title").eq("id", lid).maybeSingle();
+  const { data: ds } = await db().from("duels").select("id, slot").eq("group_id", gid);
+  for (const d of ds || []) {
+    const ids = pick.filter((_: any, j: number) => j % k === (d.slot - 1));
+    await db().from("duels").update({ question_ids: ids, n_questions: ids.length, lesson_id: lid, lesson_title: l?.title ?? "" }).eq("id", d.id);
+  }
+  await db().from("duel_groups").update({ lesson_id: lid, lesson_title: l?.title ?? "", n_questions: num }).eq("id", gid);
+  return null;
+}
