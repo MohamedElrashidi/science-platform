@@ -24,5 +24,7 @@ export async function POST(req: Request) {
   if (error || !th) return NextResponse.json({ error: "تعذر إنشاء الجلسة" }, { status: 500 });
   const { error: e2 } = await (await createClient()).auth.verifyOtp({ token_hash: th, type: "magiclink" });
   if (e2) return NextResponse.json({ error: "تعذر الدخول" }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set("ae", "1", { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 8 * 3600 });
+  return res;
 }

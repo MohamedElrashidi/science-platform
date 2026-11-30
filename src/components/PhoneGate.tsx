@@ -15,7 +15,7 @@ export default function PhoneGate({ role, name }: { role: "student" | "parent"; 
   return (
     <div className="center">
       <form className="card" style={{ width: "100%", maxWidth: 420 }} onSubmit={submit}>
-        <button type="submit" formAction="/api/auth/logout" formMethod="post" formNoValidate className="ghost" style={{ marginBottom: 8 }}>→ القائمة الرئيسية (تسجيل الخروج)</button>
+        <a href="/api/auth/logout" className="btn ghost" style={{ marginBottom: 8, textDecoration: "none", display: "block", textAlign: "center" }}>→ القائمة الرئيسية (تسجيل الخروج)</a>
         <h1>أهلاً {name}</h1>
         <p className="muted" style={{ marginTop: 0 }}>
           {role === "student" ? "قبل البدء، اكتب رقم واتساب ولي أمرك لنتواصل معه بشأن مستواك ونتائجك." : "قبل البدء، اكتب رقم واتساب للتواصل معك بشأن مستوى أبنائك ونتائجهم."}
