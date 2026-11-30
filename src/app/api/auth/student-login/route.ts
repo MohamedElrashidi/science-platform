@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { studentEmail, USERNAME_RE } from "@/lib/auth";
+import { studentEmail, cleanUsername } from "@/lib/auth";
 
 // دخول الطالب: اسم المستخدم + كود الدخول. مع حد للمحاولات الفاشلة (8 خلال 10 دقائق).
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
-  const username = String(body.username || "").trim().toLowerCase();
+  const username = cleanUsername(body.username);
   const code = String(body.code || "").trim();
-  if (!USERNAME_RE.test(username) || code.length < 6) {
+  if (username.length < 1 || code.length < 6) {
     return NextResponse.json({ error: "بيانات الدخول غير صحيحة" }, { status: 400 });
   }
 

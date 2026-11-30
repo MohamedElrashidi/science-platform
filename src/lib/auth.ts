@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -9,8 +10,13 @@ export type Profile = { id: string; role: Role; full_name: string; username: str
 export const STUDENT_DOMAIN = process.env.STUDENT_EMAIL_DOMAIN || "students.example.com";
 
 export function studentEmail(username: string) {
-  return `${username.toLowerCase()}@${STUDENT_DOMAIN}`;
+  const u = username.toLowerCase();
+  // اسم عادي يبقى كما هو (توافق مع الحسابات الحالية)؛ أي نص آخر (عربي/مسافات/رموز) يُحوَّل لمعرّف ثابت آمن
+  const local = USERNAME_RE.test(u) ? u : "u" + createHash("sha256").update(u).digest("hex").slice(0, 40);
+  return `${local}@${STUDENT_DOMAIN}`;
 }
+/** اسم مستخدم حر: يقبل أي نص (1-40 حرفًا) بعد تنظيف المسافات */
+export const cleanUsername = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40);
 
 export const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 

@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { studentEmail, USERNAME_RE } from "@/lib/auth";
+import { studentEmail, cleanUsername } from "@/lib/auth";
 import { verifyChildCode } from "@/lib/parent";
 
 // تسجيل ولي أمر بنفسه: لا يُنشأ الحساب إلا بكود الابن الصحيح.
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const full_name = String(b.full_name || "").trim();
-  const username = String(b.username || "").trim().toLowerCase();
+  const username = cleanUsername(b.username);
   const password = String(b.password || "");
   const sid = String(b.student_id || "");
   const phone = String(b.phone || "").trim();
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!/^\+?[\d\s-]{8,20}$/.test(phone) || pd.length < 8 || pd.length > 15) return NextResponse.json({ error: "اكتب رقم تواصل صحيحًا" }, { status: 400 });
   if (!sid) return NextResponse.json({ error: "اختر الصف ثم اسم ابنك" }, { status: 400 });
   if (full_name.length < 2) return NextResponse.json({ error: "اكتب اسمك" }, { status: 400 });
-  if (!USERNAME_RE.test(username)) return NextResponse.json({ error: "اسم المستخدم: 3-30 حرفًا إنجليزيًا صغيرًا أو أرقامًا أو . _ -" }, { status: 400 });
+  if (username.length < 2) return NextResponse.json({ error: "اكتب اسم مستخدم (حرفان على الأقل)" }, { status: 400 });
   if (password.length < 8) return NextResponse.json({ error: "كلمة المرور 8 أحرف على الأقل" }, { status: 400 });
   const bad = await verifyChildCode(sid, String(b.code || ""));
   if (bad) return NextResponse.json({ error: bad }, { status: 403 });

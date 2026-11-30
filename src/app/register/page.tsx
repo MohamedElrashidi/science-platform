@@ -32,7 +32,7 @@ export default function Register() {
         <label>اسم ولي الأمر</label>
         <input value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} required />
         <label>اسم مستخدم (إنجليزي)</label>
-        <input name="username" autoComplete="username" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} dir="ltr" required autoCapitalize="none" autoCorrect="off" />
+        <input name="username" autoComplete="username" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} required autoCapitalize="none" autoCorrect="off" placeholder="اكتب أي اسم تريده" />
         <label>كلمة مرور (8 أحرف على الأقل)</label>
         <input name="password" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} dir="ltr" required minLength={8} autoComplete="new-password" />
         <label>رقم واتساب للتواصل</label>

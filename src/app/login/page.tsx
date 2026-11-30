@@ -51,7 +51,7 @@ function LoginForm() {
             <button type="button" className={mode === "visitor" ? "on" : ""} onClick={() => { setMode("visitor"); setA(""); setB(""); setErr(""); }}>{t("زائر")}</button>
             <button type="button" className={mode === "teacher" ? "on" : ""} onClick={() => { setMode("teacher"); setA(""); setB(""); setErr(""); }}>{t("معلم / مدير")}</button>
           </div>
-          {mode !== "visitor" && <><label htmlFor="a">{mode !== "teacher" ? t("اسم المستخدم") : t("البريد الإلكتروني")}</label>
+          {mode !== "visitor" && <><label htmlFor="a">{mode === "parent" ? t("اسم المستخدم (يكتبه ولي الأمر بنفسه)") : mode !== "teacher" ? t("اسم المستخدم") : t("البريد الإلكتروني")}</label>
           <input id="a" name="username" value={a} onChange={(e) => setA(e.target.value)} dir="ltr" required
                  autoCapitalize="none" autoCorrect="off" autoComplete="username"
                  inputMode={mode === "teacher" ? "email" : "text"} /></>}

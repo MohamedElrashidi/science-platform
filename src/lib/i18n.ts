@@ -14,7 +14,7 @@ const EN: Record<string, string> = {
   "طلاب جدد": "New students", "كل الطلاب": "All students", "إجراءات سريعة": "Quick actions", "إنشاء ورقة عمل": "Create a worksheet", "نشاط تفاعلي": "Interactive activity",
   "امتحانات متاحة": "Available exams", "امتحانات مكتملة": "Completed exams", "متوسط درجاتي": "My average", "الامتحانات المتاحة": "Available exams",
   "إنجازاتي": "My achievements", "نتائجي الأخيرة": "My recent results", "أوراق العمل والأنشطة": "Worksheets & activities", "ابدأ": "Start", "متابعة": "Continue", "فتح": "Open",
-  "تسجيل الدخول": "Sign in", "اسم المستخدم": "Username", "كود الدخول": "Access code", "البريد الإلكتروني": "Email", "كلمة المرور": "Password", "دخول": "Sign in", "جارٍ الدخول…": "Signing in…",
+  "تسجيل الدخول": "Sign in", "اسم المستخدم": "Username", "اسم المستخدم (يكتبه ولي الأمر بنفسه)": "Username (chosen by the parent)", "كود الدخول": "Access code", "البريد الإلكتروني": "Email", "كلمة المرور": "Password", "دخول": "Sign in", "جارٍ الدخول…": "Signing in…",
   "معلم / مدير": "Teacher / Admin", "تجربة التعلّم الذكية: امتحانات وأنشطة ومتابعة لتقدّم كل طالب.": "The smart learning experience: exams, activities and progress tracking for every student.",
   "الاسم": "Name", "الاسم الظاهر": "Display name", "حفظ": "Save", "تغيير": "Change", "المظهر": "Appearance", "فاتح": "Light", "داكن": "Dark", "تلقائي": "Automatic", "اللغة": "Language",
   "العربية": "العربية", "كلمة المرور الجديدة (8 أحرف على الأقل)": "New password (at least 8 characters)", "إعادة الكتابة": "Retype",
