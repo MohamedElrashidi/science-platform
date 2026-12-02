@@ -14,6 +14,18 @@ export default function StudentsPage() {
   const [cards, setCards] = useState<Card[]>([]);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // رسالة للجميع / لصف / لطالب واحد
+  const [mTo, setMTo] = useState<{ label: string; ids?: string[]; class_id?: number } | null>(null);
+  const [mText, setMText] = useState("");
+  const [mClass, setMClass] = useState("");
+  const [mMsg, setMMsg] = useState("");
+  async function sendMsg(e: React.FormEvent) {
+    e.preventDefault(); if (!mTo) return; setMMsg("");
+    try {
+      const r = await api<{ sent: number }>("/api/messages/broadcast", "POST", { body: mText, student_ids: mTo.ids, class_id: mTo.class_id });
+      setMsg(`✅ أُرسلت الرسالة إلى ${r.sent} طالب.`); setMTo(null); setMText("");
+    } catch (x: any) { setMMsg(x.message); }
+  }
 
   const load = () => {
     api<Stu[]>("/api/students").then(setStudents).catch((e) => setMsg(e.message));
@@ -143,8 +155,24 @@ export default function StudentsPage() {
 
   return (
     <>
+      {mTo && (
+        <div className="no-print" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.45)", display: "grid", placeItems: "center", zIndex: 50, padding: 12 }} onClick={() => setMTo(null)}>
+          <form className="card" style={{ width: "100%", maxWidth: 460 }} onClick={(e) => e.stopPropagation()} onSubmit={sendMsg}>
+            <h2 style={{ marginTop: 0 }}>رسالة إلى: {mTo.label}</h2>
+            <textarea rows={4} value={mText} onChange={(e) => setMText(e.target.value)} maxLength={1000} placeholder="اكتب رسالتك…" required autoFocus />
+            <p className="muted" style={{ margin: "4px 0" }}>تصل للطالب إشعارًا ورسالة في صندوق رسائله.</p>
+            {mMsg && <p className="err">{mMsg}</p>}
+            <button>إرسال</button>{" "}<button type="button" className="ghost" onClick={() => setMTo(null)}>إلغاء</button>
+          </form>
+        </div>
+      )}
       <div className="card no-print">
         <h1>الطلاب</h1>
+        <div className="row" style={{ alignItems: "end", marginBottom: 10 }}>
+          <button type="button" onClick={() => { setMMsg(""); setMTo({ label: "كل طلابي" }); }}>✉️ رسالة للجميع</button>
+          <div><select value={mClass} onChange={(e) => setMClass(e.target.value)} aria-label="الصف"><option value="">اختر صفًا…</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+          <button type="button" className="ghost" disabled={!mClass} onClick={() => { setMMsg(""); setMTo({ label: "طلاب " + clsName(Number(mClass)), class_id: Number(mClass) }); }}>✉️ رسالة لهذا الصف</button>
+        </div>
         <form onSubmit={addBulk}>
           <label>الصف</label>
           <select value={classId} onChange={(e) => setClassId(e.target.value)}>
@@ -226,7 +254,7 @@ export default function StudentsPage() {
                 </select></td>
                 <td dir="ltr"><a href="#" onClick={(e) => { e.preventDefault(); const v = prompt("رقم واتساب ولي الأمر", s.phone || ""); if (v !== null) api("/api/students/" + s.id, "PATCH", { phone: v }).then(load).catch((x) => setMsg(x.message)); }}>{s.phone || "إضافة رقم"}</a></td>
                 <td>{s.active ? "نشط" : "موقوف"}</td>
-                <td><a className="btn ghost" href={"/students/" + s.id} style={{ textDecoration: "none", background: "var(--card)", color: "var(--teal)", border: "1.5px solid var(--line)", boxShadow: "none" }}>تقدّم</a>{" "}<button className="ghost" onClick={() => oneCard(s)}>بطاقة</button>{" "}<button className="ghost" onClick={() => reset(s)}>كود جديد</button>{" "}
+                <td><a className="btn ghost" href={"/students/" + s.id} style={{ textDecoration: "none", background: "var(--card)", color: "var(--teal)", border: "1.5px solid var(--line)", boxShadow: "none" }}>تقدّم</a>{" "}<button className="ghost" title="إرسال رسالة" aria-label="إرسال رسالة" onClick={() => { setMMsg(""); setMTo({ label: s.full_name, ids: [s.id] }); }}>✉️</button>{" "}<button className="ghost" onClick={() => oneCard(s)}>بطاقة</button>{" "}<button className="ghost" onClick={() => reset(s)}>كود جديد</button>{" "}
                     <button className="ghost" onClick={() => toggle(s)}>{s.active ? "إيقاف" : "تفعيل"}</button></td>
               </tr>
             ))}
