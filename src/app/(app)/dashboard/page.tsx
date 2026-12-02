@@ -88,7 +88,7 @@ async function TeacherHome({ name, lang }: { name: string; lang: "ar" | "en" }) 
     <>
       <section className="hero">
         <AtomArt className="art" size={260} />
-        <h1>{T("أهلاً،")} {name}</h1>
+        <h1>{T("أهلاً،")} {name} - الشيخ سعود بن صقر - فرع 1</h1>
         <p>{T("مختبرك الذكي للتعلّم: تابع طلابك وامتحاناتك ونتائجهم من مكان واحد.")}</p>
         <div className="actions">
           <Link href="/import" className="a1"><Icon name="upload" size={18} />{T("استيراد امتحان")}</Link>
@@ -188,7 +188,7 @@ async function StudentHome({ name, id, lang }: { name: string; id: string; lang:
     <>
       <section className="hero">
         <AtomArt className="art" size={260} />
-        <h1>{T("أهلاً،")} {name}</h1>
+        <h1>{T("أهلاً،")} {name} - الشيخ سعود بن صقر - فرع 1</h1>
         <p>{T("مرحباً بك في مختبر العلوم. اكتشف، تعلّم، وتابع تقدّمك خطوة بخطوة.")}</p>
       </section>
 
