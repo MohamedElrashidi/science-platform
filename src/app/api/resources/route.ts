@@ -25,8 +25,9 @@ export async function POST(req: Request) {
   const fd = await req.formData().catch(() => null);
   if (!fd) return NextResponse.json({ error: "طلب غير صحيح" }, { status: 400 });
   const title = String(fd.get("title") || "").trim().slice(0, 200);
-  const kind = ["worksheet", "activity", "video", "ebook", "teacher_guide", "framework"].includes(String(fd.get("kind"))) ? String(fd.get("kind")) : "worksheet";
+  const kind = ["worksheet", "activity", "video", "ebook", "teacher_guide", "framework", "daily_material"].includes(String(fd.get("kind"))) ? String(fd.get("kind")) : "worksheet";
   const link = String(fd.get("link") || "").trim();
+  if (["ebook", "teacher_guide", "framework", "daily_material"].includes(kind) && !/^https:\/\//i.test(link)) return NextResponse.json({ error: "هذا القسم يقبل رابطًا فقط (Google Drive). ضع رابط الملف الذي يبدأ بـ https" }, { status: 400 });
   const file = fd.get("file");
   if (!title) return NextResponse.json({ error: "أدخل عنوانًا" }, { status: 400 });
   const sb = await createClient();

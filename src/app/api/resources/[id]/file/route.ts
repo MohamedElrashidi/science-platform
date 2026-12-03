@@ -10,7 +10,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const id = Number((await params).id);
   const visitor = me.role === "visitor";
   let q = (visitor ? createAdminClient() : await createClient()).from("resources").select("storage_path, filename, kind").eq("id", id);
-  if (visitor) q = q.eq("status", "published").not("kind", "in", "(ebook,teacher_guide,framework)");
+  if (visitor) q = q.eq("status", "published").not("kind", "in", "(ebook,teacher_guide,framework,daily_material)");
   const { data: r } = await q.maybeSingle();
   if (!r?.storage_path) return new Response("غير موجود", { status: 404 });
   if (new URL(req.url).searchParams.get("mode") === "url") {

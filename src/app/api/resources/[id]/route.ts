@@ -11,7 +11,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const sb = await createClient();
   const { data: r } = await sb.from("resources").select("id, title, status, kind").eq("id", id).maybeSingle();
   if (!r) return NextResponse.json({ error: "غير موجود" }, { status: 404 });
-  const label = r.kind === "video" ? "فيديو" : r.kind === "activity" ? "نشاط" : r.kind === "ebook" ? "الكتاب الإلكتروني" : r.kind === "teacher_guide" ? "دليل المعلم" : r.kind === "framework" ? "الهيكل" : "ورقة عمل";
+  const label = r.kind === "video" ? "فيديو" : r.kind === "activity" ? "نشاط" : r.kind === "ebook" ? "الكتاب الإلكتروني" : r.kind === "teacher_guide" ? "دليل المعلم" : r.kind === "framework" ? "الهيكل" : r.kind === "daily_material" ? "المادة العلمية" : "ورقة عمل";
   const toClass = async (cids: number[]) => { if (!cids.length) return; const { data: st } = await sb.from("profiles").select("id").eq("role", "student").in("class_id", cids); await notify((st || []).map((x: any) => x.id), { kind: "resource", title: `${label} جديد: ${r.title}`, link: "/dashboard" }); };
   if (b.action === "publish" || b.action === "unpublish") {
     await sb.from("resources").update({ status: b.action === "publish" ? "published" : "draft" }).eq("id", id);

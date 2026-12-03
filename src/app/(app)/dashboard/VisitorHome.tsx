@@ -6,7 +6,7 @@ const KIND: Record<string, string> = { video: "فيديو", activity: "نشاط 
 // الزائر: تصفح المحتوى المنشور فقط (بلا طلاب ولا نتائج)
 export default async function VisitorHome({ name }: { name: string }) {
   const { data } = await createAdminClient().from("resources").select("id, title, kind").eq("status", "published").order("id", { ascending: false }).limit(200);
-  const list: any[] = (data || []).filter((r: any) => !["ebook", "teacher_guide", "framework"].includes(r.kind));
+  const list: any[] = (data || []).filter((r: any) => !["ebook", "teacher_guide", "framework", "daily_material"].includes(r.kind));
   const groups = ["video", "activity", "worksheet"].map((k) => ({ k, items: list.filter((r) => r.kind === k) })).filter((g) => g.items.length);
   const other = list.filter((r) => !KIND[r.kind]);
   return (

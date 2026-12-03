@@ -24,8 +24,8 @@ export default function Viewer({ r, student }: { r: any; student: boolean }) {
     <div style={{ display: "flex", flexDirection: "column", height: "100dvh" }}>
       <div className="ex-top" style={{ position: "static" }}>
         <div className="ex-title"><strong>{r.title}</strong>{msg && <span className="badge g">{msg}</span>}</div>
-        <div style={{ display: "flex", gap: 8 }}>{r.source !== "link" && ["ebook", "teacher_guide", "framework"].includes(r.kind) && <a href={`${src}?download=1`} className="badge g" style={{ textDecoration: "none" }}>تنزيل الملف ⬇</a>}
-        <Link href={["ebook", "teacher_guide", "framework"].includes(r.kind) ? "/files" : student ? "/dashboard" : r.kind === "video" ? "/videos" : r.kind === "activity" ? "/activities" : "/worksheets"} className="badge" style={{ textDecoration: "none" }}>رجوع</Link></div>
+        <div style={{ display: "flex", gap: 8 }}>{r.source !== "link" && ["ebook", "teacher_guide", "framework", "daily_material"].includes(r.kind) && <a href={`${src}?download=1`} className="badge g" style={{ textDecoration: "none" }}>تنزيل الملف ⬇</a>}
+        <Link href={["ebook", "teacher_guide", "framework", "daily_material"].includes(r.kind) ? "/files" : student ? "/dashboard" : r.kind === "video" ? "/videos" : r.kind === "activity" ? "/activities" : "/worksheets"} className="badge" style={{ textDecoration: "none" }}>رجوع</Link></div>
       </div>
       {yt ? (
         <iframe title={r.title} src={`https://www.youtube-nocookie.com/embed/${yt}`} allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen style={{ flex: 1, border: 0, background: "#000" }} />

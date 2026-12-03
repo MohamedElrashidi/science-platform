@@ -4,7 +4,7 @@ import { api } from "@/lib/client";
 import { Empty } from "@/components/Charts";
 import { createClient } from "@/lib/supabase/client";
 
-export default function ResourceManager({ kind, title, hint }: { kind: "worksheet" | "activity" | "video" | "ebook" | "teacher_guide" | "framework"; title: string; hint: string }) {
+export default function ResourceManager({ kind, title, hint, linkOnly }: { kind: "worksheet" | "activity" | "video" | "ebook" | "teacher_guide" | "framework" | "daily_material"; linkOnly?: boolean; title: string; hint: string }) {
   const [list, setList] = useState<any[] | null>(null);
   const [classes, setClasses] = useState<any[]>([]);
   const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
@@ -44,8 +44,8 @@ export default function ResourceManager({ kind, title, hint }: { kind: "workshee
             <div><label>المرحلة / الصف الدراسي (اختياري)</label><input name="grade_level" placeholder="مثال: 8" /></div>
           </div>
           <div className="row">
-            <div><label>ملف (حتى 50 ميغابايت)</label><input type="file" name="file" accept={kind === "video" ? ".mp4,.webm" : ".pdf,.html,.htm,.png,.jpg,.jpeg,.webp,.gif,.docx,.pptx,.xlsx,.mp4,.webm,.mp3"} /></div>
-            <div><label>{kind === "video" ? "أو رابط YouTube / Drive (الأفضل للفيديوهات الطويلة)" : "أو رابط (Drive / YouTube …)"}</label><input name="link" dir="ltr" placeholder="https://" /></div>
+            {!linkOnly && (<div><label>ملف (حتى 50 ميغابايت)</label><input type="file" name="file" accept={kind === "video" ? ".mp4,.webm" : ".pdf,.html,.htm,.png,.jpg,.jpeg,.webp,.gif,.docx,.pptx,.xlsx,.mp4,.webm,.mp3"} /></div>)}
+            <div><label>{linkOnly ? "رابط الملف من Google Drive (مشاركة: أي شخص لديه الرابط)" : kind === "video" ? "أو رابط YouTube / Drive (الأفضل للفيديوهات الطويلة)" : "أو رابط (Drive / YouTube …)"}</label><input name="link" dir="ltr" placeholder="https://" /></div>
             <button disabled={busy}>{busy ? "جارٍ الرفع… (لا تغلق الصفحة)" : "إضافة"}</button>
           </div>
         </form>
