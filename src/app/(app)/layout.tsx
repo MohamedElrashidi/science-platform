@@ -54,7 +54,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const me = s.profile;
   if ((me.role === "student" || me.role === "parent") && !me.phone?.trim() && !(await cookies()).get("ae")) return <PhoneGate role={me.role} name={me.full_name} />;
-  const items = me.role === "student" ? STUDENT_ONLY : me.role === "parent" || me.role === "visitor" ? STUDENT
+  const VISITOR: NavItem[] = [...STAFF, ...ADMIN_EXTRA, SETTINGS].map((n) => n.href === "/dashboard" ? { ...n, label: "الرئيسية" } : { ...n, href: "/locked?t=" + encodeURIComponent(n.href.slice(1)) });
+  const items = me.role === "visitor" ? VISITOR : me.role === "student" ? STUDENT_ONLY : me.role === "parent" ? STUDENT
     : [...STAFF, ...(me.role === "admin" ? ADMIN_EXTRA : []), SETTINGS];
   const { lang } = await getPrefs();
   const shown = items.map((n) => ({ ...n, label: tr(lang, n.label) }));
