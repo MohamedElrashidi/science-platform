@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const fd = await req.formData().catch(() => null);
   if (!fd) return NextResponse.json({ error: "طلب غير صحيح" }, { status: 400 });
   const title = String(fd.get("title") || "").trim().slice(0, 200);
-  const kind = ["worksheet", "activity", "video"].includes(String(fd.get("kind"))) ? String(fd.get("kind")) : "worksheet";
+  const kind = ["worksheet", "activity", "video", "ebook", "teacher_guide", "framework"].includes(String(fd.get("kind"))) ? String(fd.get("kind")) : "worksheet";
   const link = String(fd.get("link") || "").trim();
   const file = fd.get("file");
   if (!title) return NextResponse.json({ error: "أدخل عنوانًا" }, { status: 400 });

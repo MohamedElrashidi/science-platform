@@ -162,7 +162,7 @@ async function StudentHome({ name, id, lang }: { name: string; id: string; lang:
     sb.from("attempts").select("*").eq("student_id", id).order("started_at", { ascending: false }),
     sb.from("resources").select("id, title, kind, source").eq("status", "published").order("id", { ascending: false }),
   ]);
-  const res: any[] = rs.data || [];
+  const res: any[] = (rs.data || []).filter((r: any) => !["ebook", "teacher_guide", "framework"].includes(r.kind));
   const exams: any[] = ex.data || [], attempts: any[] = at.data || [];
   const showScore = new Map(exams.map((e) => [e.id, e.show_score]));
   const byExam = new Map(exams.map((e) => [e.id, e]));

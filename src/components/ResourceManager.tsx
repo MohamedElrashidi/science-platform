@@ -4,7 +4,7 @@ import { api } from "@/lib/client";
 import { Empty } from "@/components/Charts";
 import { createClient } from "@/lib/supabase/client";
 
-export default function ResourceManager({ kind, title, hint }: { kind: "worksheet" | "activity" | "video"; title: string; hint: string }) {
+export default function ResourceManager({ kind, title, hint }: { kind: "worksheet" | "activity" | "video" | "ebook" | "teacher_guide" | "framework"; title: string; hint: string }) {
   const [list, setList] = useState<any[] | null>(null);
   const [classes, setClasses] = useState<any[]>([]);
   const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
