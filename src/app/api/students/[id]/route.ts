@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/guard";
+import { deleteStudentAccounts } from "@/lib/deleteStudents";
 
 async function visible(id: string) {
   const supabase = await createClient();
@@ -28,5 +29,15 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     } else patch.class_id = null;
   }
   await createAdminClient().from("profiles").update(patch).eq("id", id);
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(_: Request, ctx: { params: Promise<{ id: string }> }) {
+  const g = await requireRole("admin", "teacher");
+  if ("err" in g) return g.err;
+  const id = (await ctx.params).id;
+  if (!(await visible(id))) return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
+  const r = await deleteStudentAccounts([id]);
+  if (r.failed) return NextResponse.json({ error: "تعذر حذف الطالب" }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

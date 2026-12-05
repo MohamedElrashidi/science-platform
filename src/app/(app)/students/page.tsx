@@ -255,7 +255,8 @@ export default function StudentsPage() {
                 <td dir="ltr"><a href="#" onClick={(e) => { e.preventDefault(); const v = prompt("رقم واتساب ولي الأمر", s.phone || ""); if (v !== null) api("/api/students/" + s.id, "PATCH", { phone: v }).then(load).catch((x) => setMsg(x.message)); }}>{s.phone || "إضافة رقم"}</a></td>
                 <td>{s.active ? "نشط" : "موقوف"}</td>
                 <td><a className="btn ghost" href={"/students/" + s.id} style={{ textDecoration: "none", background: "var(--card)", color: "var(--teal)", border: "1.5px solid var(--line)", boxShadow: "none" }}>تقدّم</a>{" "}<button className="ghost" title="إرسال رسالة" aria-label="إرسال رسالة" onClick={() => { setMMsg(""); setMTo({ label: s.full_name, ids: [s.id] }); }}>✉️</button>{" "}<button className="ghost" onClick={() => oneCard(s)}>بطاقة</button>{" "}<button className="ghost" onClick={() => reset(s)}>كود جديد</button>{" "}
-                    <button className="ghost" onClick={() => toggle(s)}>{s.active ? "إيقاف" : "تفعيل"}</button></td>
+                    <button className="ghost" onClick={() => toggle(s)}>{s.active ? "إيقاف" : "تفعيل"}</button>{" "}
+                    <button className="ghost" style={{ color: "var(--bad)" }} onClick={() => { if (confirm(`حذف الطالب «${s.full_name}» من المنصة نهائيًا مع نتائجه؟ لا يمكن التراجع.`)) api("/api/students/" + s.id, "DELETE").then(() => { setMsg("تم حذف الطالب."); load(); }).catch((x) => setMsg("تعذر: " + x.message)); }}>حذف</button></td>
               </tr>
             ))}
             {!students.length && <tr><td colSpan={6} className="muted">لا يوجد طلاب بعد.</td></tr>}
