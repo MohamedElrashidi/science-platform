@@ -98,9 +98,10 @@ export async function myAnswers(d: any, studentId: string) {
 // دروس فيها أسئلة كافية (3 على الأقل) قابلة للتصحيح الآلي ومتاحة لصف الطالب
 export async function eligible(classId: number | null, lessonId?: number) {
   const d = createAdminClient();
-  let q = d.from("questions").select("id, lesson_id, data").eq("status", "approved").in("qtype", DUEL_TYPES).not("lesson_id", "is", null).limit(5000);
-  if (lessonId) q = q.eq("lesson_id", lessonId);
-  const { data } = await q;
+  const build = () => { let q = d.from("questions").select("id, lesson_id, data").eq("status", "approved").in("qtype", DUEL_TYPES).not("lesson_id", "is", null).limit(5000); if (lessonId) q = q.eq("lesson_id", lessonId); return q; };
+  // أسئلة «أنا والعلوم» لا تدخل التحديات (وإن لم يُشغَّل ملف 0014 بعد فلا عمود لتصفيته)
+  let { data, error } = await build().is("ms_area", null);
+  if (error && /ms_area/.test(error.message)) ({ data } = await build());
   return (data || []).filter((x: any) => { const s = String(x.data?.scope_class ?? ""); return !s || s === String(classId ?? ""); });
 }
 

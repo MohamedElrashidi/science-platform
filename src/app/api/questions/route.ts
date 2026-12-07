@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   if ("err" in g) return g.err;
   const u = new URL(req.url).searchParams;
   const sb = await createClient();
-  let q = sb.from("questions").select("id, qtype, prompt, marks, difficulty, status, media_url, subject_id, lesson_id, grade_level, created_at, data, explanation, subjects(name), lessons(title)")
+  const build = () => { let q = sb.from("questions").select("id, qtype, prompt, marks, difficulty, status, media_url, subject_id, lesson_id, grade_level, created_at, data, explanation, subjects(name), lessons(title)")
     .order("id", { ascending: false }).limit(500);
   if (u.get("status")) q = q.eq("status", u.get("status")!);
   if (u.get("qtype")) q = q.eq("qtype", u.get("qtype")!);
@@ -15,7 +15,10 @@ export async function GET(req: Request) {
   if (u.get("lesson_id")) q = q.eq("lesson_id", Number(u.get("lesson_id")));
   const s = (u.get("q") || "").trim().replace(/[%,()]/g, " ");
   if (s) q = q.ilike("prompt", `%${s}%`);
-  const { data, error } = await q;
+  return q; };
+  // أسئلة «أنا والعلوم» لها بنكها الخاص ولا تظهر هنا (وإن لم يُشغَّل ملف 0014 بعد فلا عمود لتصفيته)
+  let { data, error } = await build().is("ms_area", null);
+  if (error && /ms_area/.test(error.message)) ({ data, error } = await build());
   if (error) return NextResponse.json({ error: "تعذر التحميل" }, { status: 500 });
   return NextResponse.json(data);
 }

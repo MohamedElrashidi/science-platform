@@ -21,6 +21,7 @@ const STAFF: NavItem[] = [
   { href: "/import", label: "استيراد الامتحانات", icon: "upload" },
   { href: "/subjects", label: "المواد والدروس", icon: "book" },
   { href: "/files", label: "ملفات الطالب", icon: "file" },
+  { href: "/ms/manage", label: "إدارة أنا والعلوم", icon: "spark" },
   { href: "/worksheets", label: "أوراق العمل", icon: "file" },
   { href: "/activities", label: "الأنشطة التفاعلية", icon: "spark" },
   { href: "/videos", label: "الفيديوهات", icon: "play" },
@@ -33,7 +34,7 @@ const STAFF: NavItem[] = [
 const ADMIN_EXTRA: NavItem[] = [{ href: "/teachers", label: "المعلمون", icon: "shield" }];
 const SETTINGS: NavItem = { href: "/settings", label: "الإعدادات", icon: "settings" };
 const STUDENT: NavItem[] = [{ href: "/dashboard", label: "الرئيسية", icon: "home" }, SETTINGS];
-const STUDENT_ONLY: NavItem[] = [{ href: "/dashboard", label: "الرئيسية", icon: "home" }, { href: "/duels", label: "تحدَّ زميلك", icon: "spark" }, { href: "/files", label: "ملفات الطالب", icon: "file" }, SETTINGS];
+const STUDENT_ONLY: NavItem[] = [{ href: "/dashboard", label: "الرئيسية", icon: "home" }, { href: "/ms", label: "أنا والعلوم", icon: "spark" }, { href: "/duels", label: "تحدَّ زميلك", icon: "spark" }, { href: "/files", label: "ملفات الطالب", icon: "file" }, SETTINGS];
 const ROLE_AR = { admin: "مدير", teacher: "معلم", student: "طالب", parent: "ولي أمر", visitor: "زائر" } as const;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
