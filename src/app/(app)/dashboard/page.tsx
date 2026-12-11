@@ -35,7 +35,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (me.role === "student") redirect("/ms/know");   // باقي التبويبات مقفلة حاليًا
   if (me.role === "visitor") return <VisitorHome name={me.full_name} />;
   if (me.role === "parent") return <ParentHome me={me} child={(await searchParams).child} />;
-  return me.role === "student" ? <StudentHome name={me.full_name} id={me.id} lang={lang} /> : <TeacherHome name={me.full_name} lang={lang} />;
+  return <TeacherHome name={me.full_name} lang={lang} />;   // الطالب يُحوَّل أعلاه (StudentHome محفوظة لإعادة التفعيل)
 }
 
 async function TeacherHome({ name, lang }: { name: string; lang: "ar" | "en" }) {
