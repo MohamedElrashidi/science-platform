@@ -336,3 +336,9 @@ button.sm { min-height: 40px; padding: 4px 12px; }
 :root[data-theme="dark"] .skeleton { background: linear-gradient(90deg, #1B2D40, #223750, #1B2D40); background-size: 200% 100%; }
 .theme-opts { display: flex; gap: 8px; flex-wrap: wrap; } .theme-opts button { flex: 1 1 110px; }
 .theme-opts button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* تبويب مفعّل وحيد (إطار مضيء) وبقية التبويبات مقفلة */
+.sitem.glow { border: 2px solid var(--teal); animation: glowpulse 1.8s ease-in-out infinite; font-weight: 700; }
+@keyframes glowpulse { 0%,100% { box-shadow: 0 0 6px 1px rgba(34,197,150,.55), inset 0 0 6px rgba(34,197,150,.25); } 50% { box-shadow: 0 0 16px 4px rgba(34,197,150,.9), inset 0 0 10px rgba(34,197,150,.4); } }
+.sitem.lockd { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .sitem.glow { animation: none; box-shadow: 0 0 12px 3px rgba(34,197,150,.8); } }

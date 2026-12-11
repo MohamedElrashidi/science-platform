@@ -8,7 +8,7 @@ import { Logo } from "./AtomArt";
 import { tr, type LangCode } from "@/lib/i18n";
 import TopIcons from "./TopIcons";
 
-export type NavItem = { href: string; label: string; icon: string; soon?: boolean };
+export type NavItem = { href: string; label: string; icon: string; soon?: boolean; locked?: boolean; glow?: boolean };
 
 export default function AppShell({ items, name, userId, roleLabel, lang = "ar", icons, children }: {
   items: NavItem[]; name: string; userId: string; roleLabel: string; lang?: LangCode; icons?: "student" | "staff"; children: React.ReactNode;
@@ -46,8 +46,8 @@ export default function AppShell({ items, name, userId, roleLabel, lang = "ar", 
           {items.map((n) => n.soon ? (
             <span key={n.href} className="sitem soon" aria-disabled="true"><Icon name={n.icon} /><span>{n.label}</span><em>{t("قريباً")}</em></span>
           ) : (
-            <Link key={n.href} href={n.href} className={"sitem" + (path === n.href || (n.href !== "/dashboard" && path.startsWith(n.href)) ? " on" : "")}>
-              <Icon name={n.icon} /><span>{n.label}</span>
+            <Link key={n.href} href={n.href} className={"sitem" + (n.glow ? " glow" : "") + (n.locked ? " lockd" : "") + (path === n.href || (n.href !== "/dashboard" && path.startsWith(n.href)) ? " on" : "")}>
+              <Icon name={n.locked ? "lock" : n.icon} /><span>{n.label}</span>
             </Link>
           ))}
         </nav>

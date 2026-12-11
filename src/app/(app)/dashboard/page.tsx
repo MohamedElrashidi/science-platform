@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { currentProfile } from "@/lib/auth";
 import Icon from "@/components/Icon";
@@ -31,6 +32,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const me = await currentProfile();
   if (!me) return null;   // الـ layout يعالج الحالتين (غير مسجل / بلا ملف)
   const { lang } = await getPrefs();
+  if (me.role === "student") redirect("/ms/know");   // باقي التبويبات مقفلة حاليًا
   if (me.role === "visitor") return <VisitorHome name={me.full_name} />;
   if (me.role === "parent") return <ParentHome me={me} child={(await searchParams).child} />;
   return me.role === "student" ? <StudentHome name={me.full_name} id={me.id} lang={lang} /> : <TeacherHome name={me.full_name} lang={lang} />;

@@ -12,6 +12,7 @@ const P: Record<string, string[]> = {
   upload: ["M12 16V4M7 9l5-5 5 5", "M4 20h16"],
   book: ["M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z", "M4 19V5"],
   shield: ["M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"],
+  lock: ["M6 11h12v9H6z", "M8 11V8a4 4 0 018 0v3"],
   menu: ["M4 6h16M4 12h16M4 18h16"],
   close: ["M6 6l12 12M18 6L6 18"],
   logout: ["M9 4H5v16h4", "M16 8l4 4-4 4M20 12H9"],

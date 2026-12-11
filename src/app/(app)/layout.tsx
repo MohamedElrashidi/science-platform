@@ -34,7 +34,10 @@ const STAFF: NavItem[] = [
 const ADMIN_EXTRA: NavItem[] = [{ href: "/teachers", label: "المعلمون", icon: "shield" }];
 const SETTINGS: NavItem = { href: "/settings", label: "الإعدادات", icon: "settings" };
 const STUDENT: NavItem[] = [{ href: "/dashboard", label: "الرئيسية", icon: "home" }, SETTINGS];
-const STUDENT_ONLY: NavItem[] = [{ href: "/dashboard", label: "الرئيسية", icon: "home" }, { href: "/ms", label: "أنا والعلوم", icon: "spark" }, { href: "/duels", label: "تحدَّ زميلك", icon: "spark" }, { href: "/files", label: "ملفات الطالب", icon: "file" }, SETTINGS];
+// الطالب: كل التبويبات موجودة لكنها مقفلة، والمفعّل الوحيد «اعرف مستواك» (إطار مضيء)
+const L = (href: string, label: string, icon: string): NavItem => ({ href: "/locked?t=" + encodeURIComponent(href.slice(1)), label, icon, locked: true });
+const STUDENT_ONLY: NavItem[] = [L("/dashboard", "الرئيسية", "home"), { href: "/ms/know", label: "اعرف مستواك", icon: "spark", glow: true }, L("/ms/develop", "طوّر مستواك", "spark"), L("/ms/intl", "نافس عالميًا يا بطل", "award"),
+  L("/duels", "تحدَّ زميلك", "spark"), L("/files", "ملفات الطالب", "file"), L("/settings", "الإعدادات", "settings")];
 const ROLE_AR = { admin: "مدير", teacher: "معلم", student: "طالب", parent: "ولي أمر", visitor: "زائر" } as const;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
